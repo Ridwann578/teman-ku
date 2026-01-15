@@ -1,0 +1,150 @@
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TemanKu - Cari Teman</title>
+  <
+  <style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f4f6f8; }
+    header { background: #4f46e5; color: #fff; padding: 15px; text-align: center; }
+    nav { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+    nav button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointe;r; }
+    nav button:hover { opacity: 0.9; }.container { max-width: 900px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+.hidden { display: none; }
+
+/* Login */
+.login input { width: 100%; padding: 10px; margin: 10px 0; }
+
+/* Dashboard */
+.card { background: #f1f5f9; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+
+/* Galeri */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.gallery img { width: 100%; border-radius: 8px; }
+
+footer { text-align: center; padding: 15px; color: #666; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🤝 TemanKu</h1>
+    <p>Web pencari teman sederhana</p>
+    <nav id="nav" class="hidden">
+      <button onclick="showPage('dashboard')">Dashboard</button>
+      <button onclick="showPage('profile')">Akun</button>
+      <button onclick="showPage('gallery')">Galeri</button>
+      <button onclick="logout()">Logout</button>
+    </nav>
+  </header>  <div class="container">
+    <!-- Login -->
+    <div id="login" class="login">
+      <h2>Login</h2>
+      <input type="text" id="username" placeholder="Username" />
+      <input type="password" id="password" placeholder="Password" />
+      <button onclick="login()">Masuk</button>
+    </div><!-- Dashboard -->
+<div id="dashboard" class="hidden">
+  <h2>Dashboard</h2>
+  <div class="card">👤 Total pengguna: <span id="userCount"></span></div>
+  <div class="card">✨ Selamat datang di TemanKu!</div>
+</div>
+
+<!-- Profile -->
+<div id="profile" class="hidden">
+  <h2>Akun Pribadi</h2>
+  <p><b>Username:</b> <span id="profileName"></span></p>
+  <input type="text" id="bio" placeholder="Bio singkat" />
+  <button onclick="saveBio()">Simpan Bio</button>
+  <p id="bioText"></p>
+</div>
+
+<!-- Gallery -->
+<div id="gallery" class="hidden">
+  <h2>Galeri Foto</h2>
+  <input type="text" id="photoUrl" placeholder="URL Foto" />
+  <button onclick="addPhoto()">Tambah Foto</button>
+  <div class="gallery" id="photoList"></div>
+</div>
+
+  </div>  <footer>© 2026 TemanKu</footer> 
+  <script>// "Backend" sederhana pakai localStorage
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+    function login() {
+      const username = document.getElementById('username').value;;
+      const password = document.getElementById('password').value;
+
+      if (!username || !password) return alert('Isi semua data');
+
+      let user = users.find(u => u.username === username);
+      if (!user) {
+        user = { username, password, bio: '', photos: [] };
+        users.push(user);
+        localStorage.setItem('users', JSON.stringify(users));
+      }
+
+      if (user.password !== password) return alert('Password salah');
+
+      currentUser = user;
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      initApp();
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      location.reload();
+    }
+
+    function showPage(page) {
+      ['dashboard','profile','gallery'].forEach(p => document.getElementById(p).classList.add('hidden'));
+      document.getElementById(page).classList.remove('hidden');
+    }
+
+    function initApp() {
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('nav').classList.remove('hidden');
+      showPage('dashboard');
+
+      document.getElementById('profileName').innerText = currentUser.username;
+      document.getElementById('userCount').innerText = users.length;
+      document.getElementById('bioText').innerText = currentUser.bio || '';
+      renderPhotos();
+    }
+
+    function saveBio() {
+      currentUser.bio = document.getElementById('bio').value;
+      updateUser();
+      document.getElementById('bioText').innerText = currentUser.bio;
+    }
+
+    function addPhoto() {
+      const url = document.getElementById('photoUrl').value;
+      if (!url) return;
+      currentUser.photos.push(url);
+      updateUser();
+      renderPhotos();
+      document.getElementById('photoUrl').value = '';
+    }
+
+    function renderPhotos() {
+      const list = document.getElementById('photoList');
+      list.innerHTML = '';
+      currentUser.photos.forEach(p => {
+        const img = document.createElement('img');
+        img.src = p;
+        list.appendChild(img);
+      });
+    }
+
+    function updateUser() {
+      const index = users.findIndex(u => u.username === currentUser.username);
+      users[index] = currentUser;
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    }
+
+    if (currentUser) initApp();</script>
+  </body>
+</html>
